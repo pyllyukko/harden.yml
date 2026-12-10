@@ -767,6 +767,8 @@ jobs:
           path: |
             /var/log/lynis.log
             /etc/security/limits.conf
+            /etc/security/limits.d/99-coredump.conf
+            /etc/security/limits.d/system_accounts.conf
             /etc/systemd/coredump.conf
       - name: Show changed files with debsums
         run: |
