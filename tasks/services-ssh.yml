@@ -22,49 +22,10 @@
     - ssh
     - slackware
     - check
-# SSH daemon and client version checks
-- name: Gather OpenSSH server version
-  tags:
-    - ssh
-    - check
-  when: >
-    (
-      ansible_facts['distribution'] in ["Debian", "Kali", "Ubuntu"] and
-      'openssh-server' in ansible_facts.packages
-    )
-    or
-    (ansible_facts['distribution'] == "Slackware" and rc_sshd.stat.exists)
-  block:
-    - name: Query OpenSSH server version
-      ansible.builtin.command:
-        argv:
-          - /usr/sbin/sshd
-          - -V
-      register: openssh_server_version_command
-      changed_when: false
-      check_mode: false
-    - name: Extract OpenSSH server version
-      ansible.builtin.set_fact:
-        openssh_server_version_matches: >-
-          {{
-            (
-              openssh_server_version_command.stdout ~ '\n' ~
-              openssh_server_version_command.stderr
-            ) | regex_findall('OpenSSH_([0-9]+\.[0-9]+)')
-          }}
-    - name: Verify OpenSSH server version was detected
-      ansible.builtin.assert:
-        that:
-          - openssh_server_version_matches | length == 1
-        fail_msg: Could not determine the installed OpenSSH server version.
-    - name: Set OpenSSH server version facts
-      ansible.builtin.set_fact:
-        openssh_server_version: "{{ openssh_server_version_matches[0] }}"
-        openssh_server_version_major: >-
-          {{ openssh_server_version_matches[0].split('.')[0] | int }}
-        openssh_server_version_minor: >-
-          {{ openssh_server_version_matches[0].split('.')[1] | int }}
-- name: Gather OpenSSH client version
+# The server might not be installed (e.g. stock Debian), so assume that
+# openssh-server and openssh-client are of the same version and detect the
+# version only from the client.
+- name: Gather OpenSSH version
   tags:
     - ssh
     - check
@@ -76,35 +37,35 @@
     or
     (ansible_facts['distribution'] == "Slackware" and rc_sshd.stat.exists)
   block:
-    - name: Query OpenSSH client version
+    - name: Query OpenSSH version
       ansible.builtin.command:
         argv:
           - /usr/bin/ssh
           - -V
-      register: openssh_client_version_command
+      register: openssh_version_command
       changed_when: false
       check_mode: false
-    - name: Extract OpenSSH client version
+    - name: Extract OpenSSH version
       ansible.builtin.set_fact:
-        openssh_client_version_matches: >-
+        openssh_version_matches: >-
           {{
             (
-              openssh_client_version_command.stdout ~ '\n' ~
-              openssh_client_version_command.stderr
+              openssh_version_command.stdout ~ '\n' ~
+              openssh_version_command.stderr
             ) | regex_findall('OpenSSH_([0-9]+\.[0-9]+)')
           }}
-    - name: Verify OpenSSH client version was detected
+    - name: Verify OpenSSH version was detected
       ansible.builtin.assert:
         that:
-          - openssh_client_version_matches | length == 1
-        fail_msg: Could not determine the installed OpenSSH client version.
-    - name: Set OpenSSH client version facts
+          - openssh_version_matches | length == 1
+        fail_msg: Could not determine the installed OpenSSH version.
+    - name: Set OpenSSH version facts
       ansible.builtin.set_fact:
-        openssh_client_version: "{{ openssh_client_version_matches[0] }}"
-        openssh_client_version_major: >-
-          {{ openssh_client_version_matches[0].split('.')[0] | int }}
-        openssh_client_version_minor: >-
-          {{ openssh_client_version_matches[0].split('.')[1] | int }}
+        openssh_version: "{{ openssh_version_matches[0] }}"
+        openssh_version_major: >-
+          {{ openssh_version_matches[0].split('.')[0] | int }}
+        openssh_version_minor: >-
+          {{ openssh_version_matches[0].split('.')[1] | int }}
 
 # This is used in sshd_config.j2 template(s)
 - name: Stat /etc/krb5.keytab
