@@ -1,6 +1,6 @@
 # Ciphers and keying
 # CIS Debian Linux 12 Benchmark v1.1.0 - 5.1.6 Ensure sshd Ciphers are configured
-Ciphers {{ sshd_config["Ciphers"] }}
+Ciphers {{ sshd_config["Ciphers"] | join(',') }}
 # CIS Debian Linux 12 Benchmark v1.1.0 - 5.1.15 Ensure sshd MACs are configured
 MACs {{ sshd_config["MACs"] }}
 # CIS Debian Linux 12 Benchmark v1.1.0 - 5.1.12 Ensure sshd KexAlgorithms is configured
