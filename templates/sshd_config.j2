@@ -5,13 +5,19 @@ Ciphers {{ sshd_config["Ciphers"] }}
 MACs {{ sshd_config["MACs"] }}
 # CIS Debian Linux 12 Benchmark v1.1.0 - 5.1.12 Ensure sshd KexAlgorithms is configured
 KexAlgorithms {{ sshd_config["KexAlgorithms"] | reject('equalto', '') | join(',') }}
-HostKeyAlgorithms {{ sshd_config["HostKeyAlgorithms"] }}
+HostKeyAlgorithms {{ sshd_config["HostKeyAlgorithms"] | join(',') }}
 {% if ansible_facts['distribution'] == "Debian" or ansible_facts['distribution'] == "Ubuntu" %}
 GSSAPIKexAlgorithms {{ sshd_config["GSSAPIKexAlgorithms"] }}
 {% endif %}
 {% if openssh_version is ansible.builtin.version('10.6', '>=', strict=true) %}
 WarnWeakCrypto yes
 {% endif %}
+{% if openssh_version is ansible.builtin.version('9.1', '>=', strict=true) %}
+RequiredRSASize {{ sshd_config["RequiredRSASize"] }}
+{% endif %}
+RekeyLimit {{ sshd_config["RekeyLimit"] }}
+CASignatureAlgorithms {{ sshd_config["CASignatureAlgorithms"] | join(',') }}
+PubkeyAcceptedAlgorithms {{ sshd_config["PubkeyAcceptedAlgorithms"] | join(',') }}
 
 # Logging
 SyslogFacility AUTH
