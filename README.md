@@ -472,6 +472,7 @@ Some of these documents are quite old, but most of the stuff still applies.
 * :bomb: [Wikipedia: Fork bomb Prevention](https://en.wikipedia.org/wiki/Fork_bomb#Prevention)
 * 🇫🇷 [Configuration recommendations of a gnu/linux system](https://cyber.gouv.fr/en/publications/configuration-recommendations-gnulinux-system) (ANSSI-BP-028)
 * [How to harden a systemd service unit](https://linux-audit.com/systemd/how-to-harden-a-systemd-service-unit/)
+* [systemd service hardening: what the exposure score does not tell you](https://secure-os.org/articles/systemd-service-hardening/) (reading `systemd-analyze security` results and the limits stated in its manual)
 
 ### Other docs
 
